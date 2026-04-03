@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hashiya — Advanced Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== CUSTOM FONT PLACEHOLDERS ===== */
+@font-face {
+  font-family: 'Godber';
+  src: url('data:font/truetype;base64,GODBER_BASE64') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'UrdType';
+  src: url('data:font/truetype;base64,URDTYPE_BASE64') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bombay Black';
+  src: url('data:font/truetype;base64,BOMBAY_BASE64') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Al Majeed Quranic';
+  src: url('data:font/truetype;base64,ALMAJEED_BASE64') format('truetype');
+  font-display: swap;
+}
+
+/* ===== CSS VARIABLES ===== */
+:root {
+  --primary: #6C63FF;
+  --primary-light: #8b85ff;
+  --accent: #FF6584;
+  --bg: #f0f0ff;
+  --surface: #ffffff;
+  --surface2: #f4f4ff;
+  --border: #e0e0f0;
+  --text: #1a1a2e;
+  --text-muted: #6b6b8a;
+  --text-light: #9898b0;
+  --shadow: 0 2px 20px rgba(108,99,255,0.10);
+  --shadow-lg: 0 8px 40px rgba(108,99,255,0.18);
+  --radius: 14px;
+  --sidebar-width: 260px;
+  --transition: 0.22s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"] {
+  --bg: #0f0f1a;
+  --surface: #1a1a2e;
+  --surface2: #16213e;
+  --border: #2a2a45;
+  --text: #e8e8f5;
+  --text-muted: #9898b8;
+  --text-light: #6060808;
+  --shadow: 0 2px 20px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+  overflow-x: hidden;
+}
+button { cursor: pointer; font-family: inherit; border: none; outline: none; }
+input, textarea { font-family: inherit; outline: none; border: none; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* ===== AUTH SCREEN ===== */
+#auth-screen {
+  display: none;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #6C63FF 0%, #FF6584 100%);
+  padding: 20px;
+}
+#auth-screen.visible { display: flex; }
+.auth-card {
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 48px 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.25);
+  animation: slideUp 0.4s ease;
+}
+.auth-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.auth-logo .logo-icon {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, #6C63FF, #FF6584);
+  border-radius: 16px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 28px; margin-bottom: 12px;
+}
+.auth-logo h1 { font-size: 26px; font-weight: 700; color: var(--text); }
+.auth-logo p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+.auth-tabs {
+  display: flex; gap: 4px;
+  background: var(--surface2);
+  border-radius: 10px; padding: 4px;
+  margin-bottom: 24px;
+}
+.auth-tab {
+  flex: 1; padding: 10px; border-radius: 8px;
+  background: transparent; color: var(--text-muted);
+  font-size: 14px; font-weight: 500;
+  transition: all var(--transition);
+}
+.auth-tab.active {
+  background: var(--surface); color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.auth-form { display: none; flex-direction: column; gap: 14px; }
+.auth-form.active { display: flex; }
+.input-group { position: relative; }
+.input-group input {
+  width: 100%; padding: 13px 16px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: 10px; color: var(--text); font-size: 14px;
+  transition: border-color var(--transition);
+}
+.input-group input:focus { border-color: var(--primary); }
+.input-group label {
+  position: absolute; top: -8px; left: 12px;
+  font-size: 11px; font-weight: 600; color: var(--primary);
+  background: var(--surface2); padding: 0 4px;
+}
+.btn-primary {
+  padding: 13px; border-radius: 10px;
+  background: linear-gradient(135deg, #6C63FF, #8b85ff);
+  color: white; font-size: 15px; font-weight: 600;
+  transition: all var(--transition);
+  box-shadow: 0 4px 16px rgba(108,99,255,0.35);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,0.45); }
+.btn-google {
+  padding: 13px; border-radius: 10px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  color: var(--text); font-size: 14px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: all var(--transition);
+}
+.btn-google:hover { border-color: var(--primary); }
+.auth-divider {
+  display: flex; align-items: center; gap: 12px;
+  color: var(--text-muted); font-size: 12px;
+}
+.auth-divider::before, .auth-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ===== APP LAYOUT ===== */
+#app {
+  display: none;
+  min-height: 100vh;
+}
+#app.visible { display: flex; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  height: 100vh; position: sticky; top: 0;
+  transition: transform var(--transition), background var(--transition);
+  z-index: 100;
+  flex-shrink: 0;
+}
+.sidebar-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #6C63FF, #FF6584);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.brand-name { font-weight: 700; font-size: 18px; }
+.sidebar-close {
+  display: none; background: transparent;
+  color: var(--text-muted); font-size: 20px; padding: 4px;
+}
+
+.user-section {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.user-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, #6C63FF, #FF6584);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-size: 16px; flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-email { font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn-logout {
+  background: transparent; color: var(--text-muted); font-size: 18px; padding: 4px;
+  transition: color var(--transition);
+}
+.btn-logout:hover { color: var(--accent); }
+
+.sidebar-nav { flex: 1; padding: 12px 12px; overflow-y: auto; }
+.nav-section { margin-bottom: 6px; }
+.nav-section-title {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text-light);
+  padding: 8px 10px 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  color: var(--text-muted); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all var(--transition);
+  user-select: none;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(108,99,255,0.12); color: var(--primary); }
+.nav-item .nav-icon { font-size: 17px; width: 22px; text-align: center; }
+.nav-item .nav-count {
+  margin-left: auto; font-size: 11px; font-weight: 600;
+  background: var(--surface2); color: var(--text-muted);
+  padding: 2px 8px; border-radius: 99px;
+}
+.nav-item.active .nav-count { background: rgba(108,99,255,0.15); color: var(--primary); }
+
+.tags-list { padding-left: 12px; }
+.tag-nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: 8px;
+  cursor: pointer; font-size: 13px; color: var(--text-muted);
+  transition: all var(--transition);
+}
+.tag-nav-item:hover { background: var(--surface2); color: var(--text); }
+.tag-nav-item.active { color: var(--primary); }
+.tag-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.theme-toggle {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 99px; padding: 6px 12px;
+  display: flex; align-items: center; gap: 6px;
+  color: var(--text-muted); font-size: 13px; font-weight: 500;
+  transition: all var(--transition);
+}
+.theme-toggle:hover { border-color: var(--primary); color: var(--text); }
+
+/* ===== MAIN CONTENT ===== */
+.main {
+  flex: 1; display: flex; flex-direction: column;
+  min-height: 100vh; overflow-x: hidden;
+}
+.topbar {
+  padding: 16px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 14px;
+  position: sticky; top: 0; z-index: 50;
+  transition: background var(--transition);
+}
+.hamburger {
+  display: none; background: transparent; color: var(--text-muted);
+  font-size: 22px; padding: 4px;
+}
+.search-wrap {
+  flex: 1; position: relative; max-width: 560px;
+}
+.search-wrap .search-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); font-size: 16px; pointer-events: none;
+}
+.search-input {
+  width: 100%; padding: 10px 16px 10px 42px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: 10px; color: var(--text); font-size: 14px;
+  transition: border-color var(--transition);
+}
+.search-input:focus { border-color: var(--primary); }
+.sort-select {
+  padding: 9px 14px; background: var(--surface2);
+  border: 1.5px solid var(--border); border-radius: 10px;
+  color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.view-toggle {
+  display: flex; gap: 4px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 4px;
+}
+.view-btn {
+  padding: 6px 10px; border-radius: 7px;
+  background: transparent; color: var(--text-muted); font-size: 16px;
+  transition: all var(--transition);
+}
+.view-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+.notes-area { flex: 1; padding: 24px; overflow-y: auto; }
+.view-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.view-title { font-size: 20px; font-weight: 700; }
+.note-count { font-size: 13px; color: var(--text-muted); }
+
+/* ===== NOTES GRID / LIST ===== */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.notes-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* ===== NOTE CARD ===== */
+.note-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+  animation: fadeIn 0.25s ease;
+}
+.note-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary);
+}
+.notes-list .note-card {
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.notes-list .note-card .card-main { flex: 1; min-width: 0; }
+.note-card.pinned::before {
+  content: '📌';
+  position: absolute; top: 10px; right: 10px; font-size: 13px;
+}
+.card-title {
+  font-weight: 600; font-size: 15px; margin-bottom: 6px;
+  overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+}
+.card-body {
+  font-size: 13px; color: var(--text-muted); line-height: 1.5;
+  overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+}
+.notes-list .card-body { -webkit-line-clamp: 2; }
+.card-footer {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 12px; flex-wrap: wrap;
+}
+.card-date { font-size: 11px; color: var(--text-light); }
+.card-tag {
+  font-size: 11px; padding: 3px 8px; border-radius: 99px;
+  background: rgba(108,99,255,0.1); color: var(--primary); font-weight: 500;
+}
+.card-thumb-row {
+  display: flex; gap: 4px; margin-top: 10px; align-items: center;
+}
+.card-thumb {
+  width: 52px; height: 52px; border-radius: 8px;
+  object-fit: cover; border: 1px solid var(--border);
+}
+.card-thumb-more {
+  width: 52px; height: 52px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--text-muted);
+}
+.card-actions {
+  display: flex; gap: 4px; margin-top: 10px; opacity: 0;
+  transition: opacity var(--transition);
+}
+.note-card:hover .card-actions { opacity: 1; }
+.card-action-btn {
+  padding: 5px 8px; border-radius: 7px;
+  background: var(--surface2); color: var(--text-muted); font-size: 13px;
+  transition: all var(--transition); font-weight: 500;
+}
+.card-action-btn:hover { background: var(--primary); color: white; }
+
+/* ===== SKELETON LOADER ===== */
+.skeleton { background: var(--surface2); border-radius: var(--radius); animation: pulse 1.4s infinite; }
+.skeleton-card { height: 160px; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center; padding: 80px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.empty-state svg { opacity: 0.35; }
+.empty-state h3 { font-size: 18px; font-weight: 600; color: var(--text-muted); }
+.empty-state p { font-size: 14px; color: var(--text-light); }
+
+/* ===== NOTE MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  align-items: center; justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: 20px;
+  width: 100%; max-width: 780px;
+  max-height: 90vh;
+  display: flex; flex-direction: column;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+}
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.modal-title-input {
+  flex: 1; font-size: 18px; font-weight: 600;
+  background: transparent; color: var(--text);
+  border: none; outline: none;
+}
+.modal-title-input::placeholder { color: var(--text-light); }
+.save-indicator { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.btn-modal-close {
+  background: transparent; color: var(--text-muted); font-size: 22px; padding: 4px;
+  transition: color var(--transition);
+}
+.btn-modal-close:hover { color: var(--text); }
+
+/* ===== TOOLBAR ===== */
+.editor-toolbar {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+}
+.toolbar-sep {
+  width: 1px; height: 22px; background: var(--border);
+  margin: 0 4px; flex-shrink: 0;
+}
+.tb-btn {
+  padding: 5px 9px; border-radius: 7px;
+  background: transparent; color: var(--text-muted);
+  font-size: 13px; font-weight: 600;
+  transition: all var(--transition);
+}
+.tb-btn:hover { background: var(--surface2); color: var(--text); }
+.tb-btn.active { background: rgba(108,99,255,0.15); color: var(--primary); }
+.tb-select {
+  padding: 5px 10px; border-radius: 7px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); font-size: 13px; cursor: pointer;
+  max-width: 150px;
+}
+select option { background: var(--surface); color: var(--text); }
+
+/* ===== EDITOR BODY ===== */
+.modal-body { flex: 1; overflow-y: auto; }
+#note-editor {
+  min-height: 240px; padding: 20px;
+  outline: none; font-size: 15px; line-height: 1.7;
+  color: var(--text);
+}
+#note-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-light); pointer-events: none;
+}
+#note-editor p, #note-editor div { min-height: 1.2em; }
+#note-editor h1 { font-size: 26px; font-weight: 700; margin: 8px 0 4px; }
+#note-editor h2 { font-size: 20px; font-weight: 600; margin: 6px 0 4px; }
+#note-editor ul { padding-left: 24px; list-style: disc; }
+#note-editor ol { padding-left: 24px; list-style: decimal; }
+
+/* ===== MODAL META ===== */
+.modal-meta {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.color-palette { display: flex; gap: 6px; }
+.color-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  cursor: pointer; transition: transform var(--transition);
+  border: 2px solid transparent;
+}
+.color-dot:hover { transform: scale(1.2); }
+.color-dot.selected { border-color: var(--primary); transform: scale(1.15); }
+
+.tag-input-wrap { display: flex; align-items: center; gap: 6px; flex: 1; flex-wrap: wrap; }
+.tag-chip {
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 99px;
+  background: rgba(108,99,255,0.1); color: var(--primary); font-size: 12px; font-weight: 500;
+}
+.tag-chip .remove-tag {
+  background: transparent; color: var(--primary);
+  font-size: 14px; line-height: 1; padding: 0 2px;
+  cursor: pointer; font-weight: 700;
+}
+#tag-input {
+  border: none; background: transparent; outline: none;
+  font-size: 13px; color: var(--text); min-width: 100px;
+}
+#tag-input::placeholder { color: var(--text-light); }
+
+.modal-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.modal-action-btn {
+  padding: 7px 12px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text-muted); font-size: 13px; font-weight: 500;
+  transition: all var(--transition); display: flex; align-items: center; gap: 5px;
+}
+.modal-action-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ===== ATTACHMENTS ===== */
+.attachments-area {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+}
+.attachments-area h4 { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--text-muted); }
+.attachment-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.attachment-item {
+  position: relative; width: 80px; height: 80px; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--border);
+}
+.attachment-item img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.attachment-delete {
+  position: absolute; top: 3px; right: 3px;
+  background: rgba(0,0,0,0.6); color: white;
+  border-radius: 50%; width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; cursor: pointer; opacity: 0;
+  transition: opacity var(--transition);
+}
+.attachment-item:hover .attachment-delete { opacity: 1; }
+.upload-progress { height: 4px; background: var(--border); border-radius: 99px; margin-top: 6px; overflow: hidden; display: none; }
+.upload-progress-bar { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s; width: 0%; }
+.drop-zone {
+  border: 2px dashed var(--border); border-radius: 10px;
+  padding: 14px; text-align: center;
+  cursor: pointer; transition: all var(--transition);
+  font-size: 13px; color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--primary); color: var(--primary);
+  background: rgba(108,99,255,0.04);
+}
+#file-input { display: none; }
+
+/* ===== FAB ===== */
+.fab {
+  position: fixed; bottom: 28px; right: 28px;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: linear-gradient(135deg, #6C63FF, #FF6584);
+  color: white; font-size: 26px;
+  box-shadow: 0 6px 24px rgba(108,99,255,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200; transition: all var(--transition);
+}
+.fab:hover { transform: scale(1.1) rotate(90deg); box-shadow: 0 8px 30px rgba(108,99,255,0.55); }
+
+/* ===== LIGHTBOX ===== */
+.lightbox {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.92); z-index: 2000;
+  align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; object-fit: contain; }
+.lightbox-close {
+  position: fixed; top: 20px; right: 24px;
+  background: rgba(255,255,255,0.15); color: white;
+  border-radius: 50%; width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; cursor: pointer; backdrop-filter: blur(8px);
+}
+
+/* ===== TOAST ===== */
+.toast-container {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 3000; display: flex; flex-direction: column; gap: 8px;
+  align-items: center; pointer-events: none;
+}
+.toast {
+  padding: 11px 22px; border-radius: 99px;
+  background: var(--text); color: var(--bg);
+  font-size: 13px; font-weight: 500;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.3s forwards;
+  white-space: nowrap;
+}
+.toast.error { background: #FF6584; color: white; }
+
+/* ===== MOBILE OVERLAY ===== */
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); z-index: 90;
+}
+.sidebar-overlay.visible { display: block; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed; top: 0; left: 0; height: 100%;
+    transform: translateX(-100%); transition: transform var(--transition);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-close { display: block; }
+  .hamburger { display: block; }
+  .notes-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .notes-area { padding: 16px; }
+  .fab { bottom: 20px; right: 20px; width: 52px; height: 52px; font-size: 22px; }
+  .sort-select { display: none; }
+  .modal { max-height: 95vh; border-radius: 14px 14px 0 0; }
+  .modal-overlay { padding: 0; align-items: flex-end; }
+}
+@media (max-width: 480px) {
+  .notes-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" class="visible">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">📝</div>
+      <h1>Hashiya</h1>
+      <p>Your beautiful notes companion</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+    <!-- Login -->
+    <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com" required>
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-primary">Sign In</button>
+      <div class="auth-divider">or continue with</div>
+      <button type="button" class="btn-google" onclick="handleGoogleAuth()">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+    </form>
+    <!-- Signup -->
+    <form class="auth-form" id="signup-form" onsubmit="handleSignup(event)">
+      <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" id="signup-name" placeholder="Your name" required>
+      </div>
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="signup-email" placeholder="you@example.com" required>
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="Min 6 characters" required>
+      </div>
+      <button type="submit" class="btn-primary">Create Account</button>
+      <div class="auth-divider">or continue with</div>
+      <button type="button" class="btn-google" onclick="handleGoogleAuth()">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+  
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">📝</div>
+        <span class="brand-name">Hashiya</span>
+      </div>
+      <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+    </div>
+    
+    <div class="user-section">
+      <div class="user-avatar" id="user-avatar">U</div>
+      <div class="user-info">
+        <div class="user-name" id="user-name">User</div>
+        <div class="user-email" id="user-email">user@example.com</div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()" title="Sign Out">⎋</button>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <ul>
+          <li class="nav-item active" data-view="all" onclick="setView('all')">
+            <span class="nav-icon">📋</span> All Notes
+            <span class="nav-count" id="count-all">0</span>
+          </li>
+          <li class="nav-item" data-view="pinned" onclick="setView('pinned')">
+            <span class="nav-icon">📌</span> Pinned
+            <span class="nav-count" id="count-pinned">0</span>
+          </li>
+          <li class="nav-item" data-view="archive" onclick="setView('archive')">
+            <span class="nav-icon">🗄️</span> Archive
+            <span class="nav-count" id="count-archive">0</span>
+          </li>
+          <li class="nav-item" data-view="trash" onclick="setView('trash')">
+            <span class="nav-icon">🗑️</span> Trash
+            <span class="nav-count" id="count-trash">0</span>
+          </li>
+        </ul>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-section-title">Tags</div>
+        <ul class="tags-list" id="tags-list"></ul>
+      </div>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <button class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
+  </aside>
+  
+  <!-- Main content -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <button class="hamburger" onclick="openSidebar()">☰</button>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="search-input" placeholder="Search notes..." oninput="handleSearch()">
+      </div>
+      <select class="sort-select" id="sort-select" onchange="renderNotes()">
+        <option value="newest">Newest</option>
+        <option value="oldest">Oldest</option>
+        <option value="modified">Last Modified</option>
+        <option value="az">A → Z</option>
+      </select>
+      <div class="view-toggle">
+        <button class="view-btn active" id="btn-grid" onclick="setViewMode('grid')" title="Grid">⊞</button>
+        <button class="view-btn" id="btn-list" onclick="setViewMode('list')" title="List">☰</button>
+      </div>
+    </div>
+    
+    <!-- Notes area -->
+    <div class="notes-area">
+      <div class="view-header">
+        <h2 class="view-title" id="view-title">All Notes</h2>
+        <span class="note-count" id="note-count">0 notes</span>
+      </div>
+      <div id="notes-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTE MODAL -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <input type="text" class="modal-title-input" id="note-title-input" placeholder="Title">
+      <span class="save-indicator" id="save-indicator"></span>
+      <button class="btn-modal-close" onclick="closeModal()">✕</button>
+    </div>
+    
+    <!-- Toolbar -->
+    <div class="editor-toolbar">
+      <button class="tb-btn" id="tb-bold" onclick="execCmd('bold')" title="Bold (Ctrl+B)"><b>B</b></button>
+      <button class="tb-btn" id="tb-italic" onclick="execCmd('italic')" title="Italic (Ctrl+I)"><i>I</i></button>
+      <button class="tb-btn" id="tb-underline" onclick="execCmd('underline')" title="Underline (Ctrl+U)"><u>U</u></button>
+      <div class="toolbar-sep"></div>
+      <button class="tb-btn" onclick="insertHeading(1)" title="Heading 1">H1</button>
+      <button class="tb-btn" onclick="insertHeading(2)" title="Heading 2">H2</button>
+      <div class="toolbar-sep"></div>
+      <button class="tb-btn" onclick="execCmd('insertUnorderedList')" title="Bullet List">•</button>
+      <button class="tb-btn" onclick="execCmd('insertOrderedList')" title="Numbered List">≡</button>
+      <div class="toolbar-sep"></div>
+      <button class="tb-btn" onclick="execCmd('justifyLeft')" title="Align Left">←</button>
+      <button class="tb-btn" onclick="execCmd('justifyCenter')" title="Center">↔</button>
+      <button class="tb-btn" onclick="execCmd('justifyRight')" title="Align Right">→</button>
+      <div class="toolbar-sep"></div>
+      <select class="tb-select" id="font-select" onchange="applyFont(this.value)" title="Font Family">
+        <option value="Inter">Inter</option>
+        <option value="Godber">Godber</option>
+        <option value="UrdType">UrdType</option>
+        <option value="Bombay Black">Bombay Black</option>
+        <option value="Al Majeed Quranic">Al Majeed Quranic</option>
+      </select>
+      <select class="tb-select" id="size-select" onchange="applySize(this.value)" title="Font Size" style="width:70px">
+        <option value="10">10</option>
+        <option value="12">12</option>
+        <option value="14" selected>14</option>
+        <option value="16">16</option>
+        <option value="18">18</option>
+        <option value="20">20</option>
+        <option value="24">24</option>
+        <option value="28">28</option>
+        <option value="32">32</option>
+        <option value="36">36</option>
+        <option value="48">48</option>
+        <option value="64">64</option>
+      </select>
+    </div>
+    
+    <!-- Editor -->
+    <div class="modal-body">
+      <div id="note-editor" contenteditable="true" dir="auto" data-placeholder="Start writing..."></div>
+    </div>
+    
+    <!-- Attachments -->
+    <div class="attachments-area" id="attachments-area">
+      <h4>Attachments</h4>
+      <div class="attachment-list" id="attachment-list"></div>
+      <div class="upload-progress" id="upload-progress">
+        <div class="upload-progress-bar" id="upload-progress-bar"></div>
+      </div>
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+        📎 Click or drop images here to attach
+      </div>
+      <input type="file" id="file-input" accept="image/*" multiple onchange="handleFileSelect(event)">
+    </div>
+    
+    <!-- Meta -->
+    <div class="modal-meta">
+      <div class="color-palette" id="color-palette"></div>
+      <div class="tag-input-wrap" id="tag-chips-container">
+        <input type="text" id="tag-input" placeholder="Add tag..." 
+               onkeydown="handleTagInput(event)" maxlength="20">
+      </div>
+      <div class="modal-actions">
+        <button class="modal-action-btn" onclick="togglePin()" id="btn-pin">📌 Pin</button>
+        <button class="modal-action-btn" onclick="toggleArchive()" id="btn-archive">🗄️ Archive</button>
+        <button class="modal-action-btn" onclick="duplicateNote()">⧉ Duplicate</button>
+        <button class="modal-action-btn" onclick="trashNote()" style="color:#FF6584">🗑️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openNewNote()" title="New Note (Ctrl+N)">+</button>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <div class="lightbox-close">✕</div>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script type="module">
+// ===== FIREBASE IMPORTS =====
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+  updateProfile
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {
+  getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
+  onSnapshot, serverTimestamp, query, orderBy
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {
+  getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+
+// ===== FIREBASE CONFIG =====
+const firebaseConfig = {
+  apiKey: "AIzaSyCYzPviGtChdRAN0Q2oic5azpWwr64TIOg",
+  authDomain: "hashiya-3bf3a.firebaseapp.com",
+  projectId: "hashiya-3bf3a",
+  storageBucket: "hashiya-3bf3a.firebasestorage.app",
+  messagingSenderId: "334363706969",
+  appId: "1:334363706969:web:b497342af90697c205d348",
+  measurementId: "G-BB366XT11Q"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+// ===== STATE =====
+let currentUser = null;
+let notes = [];
+let currentView = 'all';
+let currentTagFilter = null;
+let currentNoteId = null;
+let currentNote = {};
+let viewMode = 'grid';
+let saveTimer = null;
+let unsubscribeNotes = null;
+
+const NOTE_COLORS = [
+  { name: 'white', hex: '#ffffff' },
+  { name: 'yellow', hex: '#fff9c4' },
+  { name: 'green', hex: '#c8e6c9' },
+  { name: 'blue', hex: '#bbdefb' },
+  { name: 'pink', hex: '#f8bbd0' },
+  { name: 'orange', hex: '#ffe0b2' },
+  { name: 'purple', hex: '#e1bee7' },
+  { name: 'teal', hex: '#b2dfdb' }
+];
+
+// ===== AUTH UI =====
+window.switchAuthTab = function(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'signup'));
+  });
+  document.getElementById('login-form').classList.toggle('active', tab === 'login');
+  document.getElementById('signup-form').classList.toggle('active', tab === 'signup');
+};
+
+window.handleLogin = async function(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    showToast('Welcome back! 👋');
+  } catch (err) {
+    showToast(friendlyError(err.code), true);
+  }
+};
+
+window.handleSignup = async function(e) {
+  e.preventDefault();
+  const name = document.getElementById('signup-name').value;
+  const email = document.getElementById('signup-email').value;
+  const password = document.getElementById('signup-password').value;
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(cred.user, { displayName: name });
+    showToast('Account created! 🎉');
+  } catch (err) {
+    showToast(friendlyError(err.code), true);
+  }
+};
+
+window.handleGoogleAuth = async function() {
+  try {
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+    showToast('Signed in with Google! 🎉');
+  } catch (err) {
+    showToast(friendlyError(err.code), true);
+  }
+};
+
+window.handleLogout = async function() {
+  try {
+    await signOut(auth);
+    showToast('Signed out');
+  } catch (err) {
+    showToast('Error signing out', true);
+  }
+};
+
+function friendlyError(code) {
+  const map = {
+    'auth/invalid-email': 'Invalid email address',
+    'auth/user-not-found': 'No account with this email',
+    'auth/wrong-password': 'Incorrect password',
+    'auth/email-already-in-use': 'Email already registered',
+    'auth/weak-password': 'Password too weak (min 6 chars)',
+    'auth/popup-closed-by-user': 'Sign-in cancelled',
+    'auth/invalid-credential': 'Invalid credentials'
+  };
+  return map[code] || 'Authentication error';
+}
+
+// ===== AUTH STATE =====
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  if (user) {
+    document.getElementById('auth-screen').classList.remove('visible');
+    document.getElementById('app').classList.add('visible');
+    setupUserUI(user);
+    subscribeNotes();
+  } else {
+    document.getElementById('auth-screen').classList.add('visible');
+    document.getElementById('app').classList.remove('visible');
+    if (unsubscribeNotes) { unsubscribeNotes(); unsubscribeNotes = null; }
+    notes = [];
+  }
+});
+
+function setupUserUI(user) {
+  const name = user.displayName || user.email.split('@')[0];
+  const initial = name.charAt(0).toUpperCase();
+  document.getElementById('user-avatar').textContent = initial;
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-email').textContent = user.email;
+}
+
+// ===== FIRESTORE LISTENER =====
+function subscribeNotes() {
+  if (!currentUser) return;
+  showSkeletons();
+  const q = query(collection(db, `users/${currentUser.uid}/notes`));
+  unsubscribeNotes = onSnapshot(q, snap => {
+    notes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderNotes();
+    updateCounts();
+    renderTagsList();
+  }, err => {
+    showToast('Error loading notes', true);
+  });
+}
+
+// ===== VIEWS =====
+const VIEW_TITLES = {
+  all: 'All Notes', pinned: 'Pinned', archive: 'Archive', trash: 'Trash', tag: 'Tag'
+};
+
+window.setView = function(view, tag = null) {
+  currentView = view;
+  currentTagFilter = tag;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.view === view);
+  });
+  document.querySelectorAll('.tag-nav-item').forEach(el => {
+    el.classList.toggle('active', tag && el.dataset.tag === tag);
+  });
+  document.getElementById('view-title').textContent = tag ? `#${tag}` : (VIEW_TITLES[view] || view);
+  renderNotes();
+  closeSidebar();
+};
+
+// ===== FILTER & SORT =====
+function getFilteredNotes() {
+  const search = (document.getElementById('search-input').value || '').toLowerCase().trim();
+  const sort = document.getElementById('sort-select').value;
+
+  let filtered = notes.filter(n => {
+    if (currentView === 'trash') return !!n.isTrashed;
+    if (n.isTrashed) return false;
+    if (currentView === 'all') return !n.isArchived;
+    if (currentView === 'pinned') return !!n.isPinned && !n.isArchived;
+    if (currentView === 'archive') return !!n.isArchived;
+    if (currentView === 'tag') return Array.isArray(n.tags) && n.tags.includes(currentTagFilter) && !n.isArchived;
+    return true;
+  });
+
+  if (search) {
+    filtered = filtered.filter(n => {
+      const title = (n.title || '').toLowerCase();
+      const bodyText = stripHTML(n.body || '').toLowerCase();
+      const tags = (n.tags || []).join(' ').toLowerCase();
+      return title.includes(search) || bodyText.includes(search) || tags.includes(search);
+    });
+  }
+
+  filtered.sort((a, b) => {
+    if (sort === 'newest') return toMs(b.createdAt) - toMs(a.createdAt);
+    if (sort === 'oldest') return toMs(a.createdAt) - toMs(b.createdAt);
+    if (sort === 'modified') return toMs(b.updatedAt) - toMs(a.updatedAt);
+    if (sort === 'az') return (a.title || '').localeCompare(b.title || '');
+    return 0;
+  });
+
+  // Pinned on top (except trash/archive)
+  if (currentView !== 'trash' && currentView !== 'archive') {
+    filtered.sort((a, b) => (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0));
+  }
+
+  return filtered;
+}
+
+function toMs(ts) {
+  if (!ts) return 0;
+  if (ts.seconds) return ts.seconds * 1000;
+  if (ts instanceof Date) return ts.getTime();
+  return 0;
+}
+
+function stripHTML(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  return d.textContent || '';
+}
+
+// ===== RENDER NOTES =====
+function renderNotes() {
+  const container = document.getElementById('notes-container');
+  const filtered = getFilteredNotes();
+  document.getElementById('note-count').textContent = `${filtered.length} note${filtered.length !== 1 ? 's' : ''}`;
+
+  if (!filtered.length) {
+    container.innerHTML = emptyStateHTML();
+    return;
+  }
+
+  container.className = viewMode === 'grid' ? 'notes-grid' : 'notes-list';
+  container.innerHTML = filtered.map(n => noteCardHTML(n)).join('');
+}
+
+function noteCardHTML(n) {
+  const color = n.color || '#ffffff';
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const bgStyle = (!isDark && color !== '#ffffff') ? `background:${color};` : '';
+  
+  const bodyPreview = stripHTML(n.body || '').trim();
+  const tags = (n.tags || []).map(t => `<span class="card-tag">#${escHTML(t)}</span>`).join('');
+  const date = n.updatedAt ? new Date(toMs(n.updatedAt)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+
+  let thumbsHTML = '';
+  if (n.attachments && n.attachments.length) {
+    const visible = n.attachments.slice(0, 3);
+    const extra = n.attachments.length - 3;
+    thumbsHTML = `<div class="card-thumb-row">
+      ${visible.map(a => `<img class="card-thumb" src="${escHTML(a.url)}" alt="" onclick="openLightbox('${escHTML(a.url)}',event)">`).join('')}
+      ${extra > 0 ? `<div class="card-thumb-more">+${extra}</div>` : ''}
+    </div>`;
+  }
+
+  // Determine action buttons based on view
+  let actions = '';
+  if (currentView === 'trash') {
+    actions = `
+      <button class="card-action-btn" onclick="restoreNote('${n.id}',event)">↩ Restore</button>
+      <button class="card-action-btn" onclick="permanentDelete('${n.id}',event)" style="color:#FF6584">🗑️ Delete</button>`;
+  } else {
+    actions = `
+      <button class="card-action-btn" onclick="pinNoteCard('${n.id}',event)">${n.isPinned ? '📌 Unpin' : '📌 Pin'}</button>
+      <button class="card-action-btn" onclick="archiveNoteCard('${n.id}',event)">${n.isArchived ? '📤 Unarchive' : '🗄️ Archive'}</button>
+      <button class="card-action-btn" onclick="trashNoteCard('${n.id}',event)">🗑️</button>`;
+  }
+
+  return `<div class="note-card${n.isPinned ? ' pinned' : ''}" style="${bgStyle}" onclick="openNote('${n.id}')">
+    <div class="card-main">
+      ${n.title ? `<div class="card-title">${escHTML(n.title)}</div>` : ''}
+      ${bodyPreview ? `<div class="card-body">${escHTML(bodyPreview)}</div>` : ''}
+      ${thumbsHTML}
+      <div class="card-footer">
+        ${tags}
+        <span class="card-date">${date}</span>
+      </div>
+    </div>
+    <div class="card-actions">${actions}</div>
+  </div>`;
+}
+
+function emptyStateHTML() {
+  const messages = {
+    all: ['No notes yet', 'Hit + to create your first note'],
+    pinned: ['No pinned notes', 'Pin important notes to find them quickly'],
+    archive: ['Archive is empty', 'Archived notes appear here'],
+    trash: ['Trash is empty', 'Deleted notes appear here'],
+    tag: ['No notes with this tag', 'Add this tag to a note']
+  };
+  const [title, sub] = messages[currentView] || messages.all;
+  return `<div class="empty-state">
+    <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="50" fill="currentColor" opacity="0.06"/>
+      <rect x="35" y="30" width="50" height="65" rx="8" fill="currentColor" opacity="0.15"/>
+      <line x1="45" y1="50" x2="75" y2="50" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+      <line x1="45" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+      <line x1="45" y1="70" x2="65" y2="70" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+    </svg>
+    <h3>${title}</h3>
+    <p>${sub}</p>
+  </div>`;
+}
+
+function showSkeletons() {
+  const container = document.getElementById('notes-container');
+  container.className = 'notes-grid';
+  container.innerHTML = Array(6).fill(0).map(() => `<div class="skeleton skeleton-card"></div>`).join('');
+}
+
+// ===== COUNTS & TAGS =====
+function updateCounts() {
+  const active = notes.filter(n => !n.isTrashed && !n.isArchived);
+  document.getElementById('count-all').textContent = active.length;
+  document.getElementById('count-pinned').textContent = active.filter(n => n.isPinned).length;
+  document.getElementById('count-archive').textContent = notes.filter(n => n.isArchived && !n.isTrashed).length;
+  document.getElementById('count-trash').textContent = notes.filter(n => n.isTrashed).length;
+}
+
+function renderTagsList() {
+  const tagMap = {};
+  notes.filter(n => !n.isTrashed).forEach(n => {
+    (n.tags || []).forEach(t => { tagMap[t] = (tagMap[t] || 0) + 1; });
+  });
+  const list = document.getElementById('tags-list');
+  list.innerHTML = Object.entries(tagMap).map(([tag, count]) =>
+    `<li class="tag-nav-item${currentTagFilter === tag ? ' active' : ''}" data-tag="${escHTML(tag)}" onclick="setView('tag','${escHTML(tag)}')">
+      <span class="tag-dot"></span> #${escHTML(tag)} <span style="margin-left:auto;font-size:11px;opacity:.6">${count}</span>
+    </li>`
+  ).join('');
+}
+
+// ===== NOTE MODAL =====
+window.openNote = function(id) {
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  currentNoteId = id;
+  currentNote = { ...note };
+  
+  document.getElementById('note-title-input').value = note.title || '';
+  document.getElementById('note-editor').innerHTML = note.body || '';
+  
+  // Restore font/size
+  const font = note.lastFont || 'Inter';
+  const size = note.lastSize || 14;
+  document.getElementById('font-select').value = font;
+  document.getElementById('size-select').value = size;
+  
+  buildColorPalette(note.color || '#ffffff');
+  renderTagChips(note.tags || []);
+  renderAttachments(note.attachments || []);
+  
+  // Update pin/archive buttons
+  document.getElementById('btn-pin').textContent = note.isPinned ? '📌 Unpin' : '📌 Pin';
+  document.getElementById('btn-archive').textContent = note.isArchived ? '📤 Unarchive' : '🗄️ Archive';
+  
+  // Show/hide trash actions in trash view
+  if (currentView === 'trash') {
+    document.querySelector('.modal-actions').innerHTML = `
+      <button class="modal-action-btn" onclick="restoreNote('${id}', null)">↩ Restore</button>
+      <button class="modal-action-btn" onclick="permanentDelete('${id}', null); closeModal()" style="color:#FF6584">🗑️ Delete Forever</button>`;
+  } else {
+    document.querySelector('.modal-actions').innerHTML = `
+      <button class="modal-action-btn" onclick="togglePin()" id="btn-pin">${note.isPinned ? '📌 Unpin' : '📌 Pin'}</button>
+      <button class="modal-action-btn" onclick="toggleArchive()" id="btn-archive">${note.isArchived ? '📤 Unarchive' : '🗄️ Archive'}</button>
+      <button class="modal-action-btn" onclick="duplicateNote()">⧉ Duplicate</button>
+      <button class="modal-action-btn" onclick="trashNote()" style="color:#FF6584">🗑️</button>`;
+  }
+  
+  document.getElementById('note-modal').classList.add('open');
+  document.getElementById('save-indicator').textContent = '';
+  
+  // Setup drop zone
+  setupDropZone();
+};
+
+window.openNewNote = function() {
+  currentNoteId = null;
+  currentNote = { color: '#ffffff', tags: [], attachments: [], isPinned: false, isArchived: false };
+  
+  document.getElementById('note-title-input').value = '';
+  document.getElementById('note-editor').innerHTML = '';
+  document.getElementById('font-select').value = 'Inter';
+  document.getElementById('size-select').value = '14';
+  buildColorPalette('#ffffff');
+  renderTagChips([]);
+  renderAttachments([]);
+  document.querySelector('.modal-actions').innerHTML = `
+    <button class="modal-action-btn" onclick="togglePin()" id="btn-pin">📌 Pin</button>
+    <button class="modal-action-btn" onclick="toggleArchive()" id="btn-archive">🗄️ Archive</button>
+    <button class="modal-action-btn" onclick="duplicateNote()">⧉ Duplicate</button>
+    <button class="modal-action-btn" onclick="trashNote()" style="color:#FF6584">🗑️</button>`;
+  document.getElementById('note-modal').classList.add('open');
+  document.getElementById('save-indicator').textContent = '';
+  document.getElementById('note-title-input').focus();
+  setupDropZone();
+};
+
+window.closeModal = function() {
+  document.getElementById('note-modal').classList.remove('open');
+  if (saveTimer) clearTimeout(saveTimer);
+  currentNoteId = null;
+};
+
+function buildColorPalette(selected) {
+  const p = document.getElementById('color-palette');
+  p.innerHTML = NOTE_COLORS.map(c =>
+    `<div class="color-dot${c.hex === selected ? ' selected' : ''}"
+      style="background:${c.hex};border:2px solid ${c.hex === '#ffffff' ? '#ddd' : c.hex}"
+      onclick="selectColor('${c.hex}')" title="${c.name}"></div>`
+  ).join('');
+}
+
+window.selectColor = function(hex) {
+  currentNote.color = hex;
+  buildColorPalette(hex);
+  scheduleSave();
+};
+
+// ===== TAG MANAGEMENT =====
+function renderTagChips(tags) {
+  const container = document.getElementById('tag-chips-container');
+  // Remove old chips
+  container.querySelectorAll('.tag-chip').forEach(el => el.remove());
+  const input = document.getElementById('tag-input');
+  tags.forEach(tag => {
+    const chip = document.createElement('div');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `#${escHTML(tag)}<button class="remove-tag" onclick="removeTag('${escHTML(tag)}')">×</button>`;
+    container.insertBefore(chip, input);
+  });
+  currentNote.tags = [...tags];
+}
+
+window.handleTagInput = function(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/[,#]/g, '');
+    if (val && !(currentNote.tags || []).includes(val)) {
+      currentNote.tags = [...(currentNote.tags || []), val];
+      renderTagChips(currentNote.tags);
+      scheduleSave();
+    }
+    e.target.value = '';
+  }
+};
+
+window.removeTag = function(tag) {
+  currentNote.tags = (currentNote.tags || []).filter(t => t !== tag);
+  renderTagChips(currentNote.tags);
+  scheduleSave();
+};
+
+// ===== EDITOR COMMANDS =====
+window.execCmd = function(cmd) {
+  document.getElementById('note-editor').focus();
+  document.execCommand(cmd, false, null);
+  scheduleSave();
+};
+
+window.insertHeading = function(level) {
+  document.getElementById('note-editor').focus();
+  document.execCommand('formatBlock', false, `h${level}`);
+  scheduleSave();
+};
+
+window.applyFont = function(font) {
+  document.getElementById('note-editor').focus();
+  document.execCommand('fontName', false, font);
+  currentNote.lastFont = font;
+  // RTL fonts
+  if (font === 'UrdType' || font === 'Al Majeed Quranic') {
+    document.execCommand('justifyRight', false, null);
+  }
+  scheduleSave();
+};
+
+window.applySize = function(size) {
+  document.getElementById('note-editor').focus();
+  // execCommand fontSize only supports 1-7, use span workaround
+  const sel = window.getSelection();
+  if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+    const range = sel.getRangeAt(0);
+    const span = document.createElement('span');
+    span.style.fontSize = `${size}px`;
+    range.surroundContents(span);
+    sel.removeAllRanges();
+  }
+  currentNote.lastSize = parseInt(size);
+  scheduleSave();
+};
+
+// ===== RTL DETECTION =====
+const RTL_REGEX = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
+function detectAndApplyRTL() {
+  const editor = document.getElementById('note-editor');
+  const blocks = editor.querySelectorAll('p, div, h1, h2, h3, li');
+  blocks.forEach(block => {
+    const text = block.textContent || '';
+    if (RTL_REGEX.test(text)) {
+      block.setAttribute('dir', 'rtl');
+      block.style.textAlign = 'right';
+    } else if (text.trim()) {
+      block.setAttribute('dir', 'ltr');
+      block.style.textAlign = 'left';
+    }
+  });
+}
+
+// ===== AUTO SAVE =====
+function scheduleSave() {
+  const indicator = document.getElementById('save-indicator');
+  indicator.textContent = 'Saving...';
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNote, 1500);
+}
+
+async function saveNote() {
+  if (!currentUser) return;
+  const title = document.getElementById('note-title-input').value.trim();
+  const body = document.getElementById('note-editor').innerHTML;
+  
+  const data = {
+    title: title || '',
+    body,
+    color: currentNote.color || '#ffffff',
+    tags: currentNote.tags || [],
+    isPinned: !!currentNote.isPinned,
+    isArchived: !!currentNote.isArchived,
+    isTrashed: !!currentNote.isTrashed,
+    lastFont: currentNote.lastFont || 'Inter',
+    lastSize: currentNote.lastSize || 14,
+    lastAlignment: currentNote.lastAlignment || 'left',
+    attachments: currentNote.attachments || [],
+    updatedAt: serverTimestamp()
+  };
+
+  try {
+    if (currentNoteId) {
+      await updateDoc(doc(db, `users/${currentUser.uid}/notes/${currentNoteId}`), data);
+    } else {
+      data.createdAt = serverTimestamp();
+      const ref = await addDoc(collection(db, `users/${currentUser.uid}/notes`), data);
+      currentNoteId = ref.id;
+    }
+    document.getElementById('save-indicator').textContent = 'Saved ✓';
+    setTimeout(() => {
+      if (document.getElementById('save-indicator').textContent === 'Saved ✓') {
+        document.getElementById('save-indicator').textContent = '';
+      }
+    }, 2500);
+  } catch (err) {
+    showToast('Error saving note', true);
+    document.getElementById('save-indicator').textContent = '⚠ Error';
+  }
+}
+
+// ===== NOTE ACTIONS =====
+window.togglePin = function() {
+  currentNote.isPinned = !currentNote.isPinned;
+  const btn = document.getElementById('btn-pin');
+  if (btn) btn.textContent = currentNote.isPinned ? '📌 Unpin' : '📌 Pin';
+  scheduleSave();
+  showToast(currentNote.isPinned ? 'Note pinned 📌' : 'Note unpinned');
+};
+
+window.toggleArchive = function() {
+  currentNote.isArchived = !currentNote.isArchived;
+  const btn = document.getElementById('btn-archive');
+  if (btn) btn.textContent = currentNote.isArchived ? '📤 Unarchive' : '🗄️ Archive';
+  scheduleSave();
+  showToast(currentNote.isArchived ? 'Note archived 🗄️' : 'Note unarchived');
+  closeModal();
+};
+
+window.trashNote = async function() {
+  if (!currentNoteId && !(document.getElementById('note-title-input').value || document.getElementById('note-editor').innerHTML)) {
+    closeModal(); return;
+  }
+  await saveNote();
+  if (!currentNoteId) { closeModal(); return; }
+  try {
+    await updateDoc(doc(db, `users/${currentUser.uid}/notes/${currentNoteId}`), { isTrashed: true, updatedAt: serverTimestamp() });
+    showToast('Moved to trash 🗑️');
+    closeModal();
+  } catch (e) { showToast('Error', true); }
+};
+
+window.restoreNote = async function(id, e) {
+  if (e) e.stopPropagation();
+  try {
+    await updateDoc(doc(db, `users/${currentUser.uid}/notes/${id}`), { isTrashed: false, updatedAt: serverTimestamp() });
+    showToast('Note restored ↩');
+    closeModal();
+  } catch (err) { showToast('Error', true); }
+};
+
+window.permanentDelete = async function(id, e) {
+  if (e) e.stopPropagation();
+  if (!confirm('Permanently delete this note?')) return;
+  try {
+    // Delete attachments
+    const note = notes.find(n => n.id === id);
+    if (note && note.attachments) {
+      for (const att of note.attachments) {
+        try { await deleteObject(ref(storage, att.path)); } catch (_) {}
+      }
+    }
+    await deleteDoc(doc(db, `users/${currentUser.uid}/notes/${id}`));
+    showToast('Note deleted permanently');
+    closeModal();
+  } catch (err) { showToast('Error deleting note', true); }
+};
+
+window.duplicateNote = async function() {
+  if (!currentUser) return;
+  await saveNote();
+  const src = notes.find(n => n.id === currentNoteId) || currentNote;
+  try {
+    const newDoc = {
+      title: (src.title || '') + ' (Copy)',
+      body: src.body || '',
+      color: src.color || '#ffffff',
+      tags: [...(src.tags || [])],
+      isPinned: false,
+      isArchived: false,
+      isTrashed: false,
+      lastFont: src.lastFont || 'Inter',
+      lastSize: src.lastSize || 14,
+      lastAlignment: src.lastAlignment || 'left',
+      attachments: [...(src.attachments || [])],
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    };
+    await addDoc(collection(db, `users/${currentUser.uid}/notes`), newDoc);
+    showToast('Note duplicated ⧉');
+  } catch (e) { showToast('Error duplicating note', true); }
+};
+
+// Card-level actions (no modal opening)
+window.pinNoteCard = async function(id, e) {
+  e.stopPropagation();
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  try {
+    await updateDoc(doc(db, `users/${currentUser.uid}/notes/${id}`), { isPinned: !note.isPinned, updatedAt: serverTimestamp() });
+    showToast(note.isPinned ? 'Unpinned' : 'Pinned 📌');
+  } catch (err) { showToast('Error', true); }
+};
+
+window.archiveNoteCard = async function(id, e) {
+  e.stopPropagation();
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  try {
+    await updateDoc(doc(db, `users/${currentUser.uid}/notes/${id}`), { isArchived: !note.isArchived, updatedAt: serverTimestamp() });
+    showToast(note.isArchived ? 'Unarchived' : 'Archived 🗄️');
+  } catch (err) { showToast('Error', true); }
+};
+
+window.trashNoteCard = async function(id, e) {
+  e.stopPropagation();
+  try {
+    await updateDoc(doc(db, `users/${currentUser.uid}/notes/${id}`), { isTrashed: true, updatedAt: serverTimestamp() });
+    showToast('Moved to trash 🗑️');
+  } catch (err) { showToast('Error', true); }
+};
+
+// ===== IMAGE ATTACHMENTS =====
+function renderAttachments(attachments) {
+  currentNote.attachments = [...attachments];
+  const list = document.getElementById('attachment-list');
+  list.innerHTML = attachments.map((a, i) =>
+    `<div class="attachment-item">
+      <img src="${escHTML(a.url)}" alt="" onclick="openLightbox('${escHTML(a.url)}',event)">
+      <div class="attachment-delete" onclick="deleteAttachment(${i})">×</div>
+    </div>`
+  ).join('');
+}
+
+function setupDropZone() {
+  const zone = document.getElementById('drop-zone');
+  zone.ondragover = e => { e.preventDefault(); zone.classList.add('drag-over'); };
+  zone.ondragleave = () => zone.classList.remove('drag-over');
+  zone.ondrop = e => {
+    e.preventDefault(); zone.classList.remove('drag-over');
+    if (e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+  };
+}
+
+window.handleFileSelect = function(e) { handleFiles(e.target.files); e.target.value = ''; };
+
+async function handleFiles(files) {
+  if (!currentUser) return;
+  // Ensure note exists first
+  if (!currentNoteId) await saveNote();
+  if (!currentNoteId) { showToast('Save note first', true); return; }
+  
+  const progress = document.getElementById('upload-progress');
+  const bar = document.getElementById('upload-progress-bar');
+  progress.style.display = 'block'; bar.style.width = '0%';
+
+  for (const file of Array.from(files)) {
+    if (!file.type.startsWith('image/')) { showToast('Only images allowed', true); continue; }
+    const path = `users/${currentUser.uid}/attachments/${currentNoteId}/${Date.now()}_${file.name}`;
+    const storageRef = ref(storage, path);
+    const task = uploadBytesResumable(storageRef, file);
+    
+    await new Promise((resolve, reject) => {
+      task.on('state_changed',
+        snap => { bar.style.width = `${(snap.bytesTransferred / snap.totalBytes * 100).toFixed(0)}%`; },
+        err => { showToast('Upload failed', true); reject(err); },
+        async () => {
+          try {
+            const url = await getDownloadURL(task.snapshot.ref);
+            const newAtt = { url, name: file.name, path };
+            currentNote.attachments = [...(currentNote.attachments || []), newAtt];
+            renderAttachments(currentNote.attachments);
+            await updateDoc(doc(db, `users/${currentUser.uid}/notes/${currentNoteId}`), {
+              attachments: currentNote.attachments, updatedAt: serverTimestamp()
+            });
+            showToast('Image uploaded 📎');
+            resolve();
+          } catch (e) { showToast('Upload error', true); reject(e); }
+        }
+      );
+    }).catch(() => {});
+  }
+  
+  progress.style.display = 'none'; bar.style.width = '0%';
+}
+
+window.deleteAttachment = async function(index) {
+  if (!confirm('Remove this attachment?')) return;
+  const att = currentNote.attachments[index];
+  try {
+    await deleteObject(ref(storage, att.path));
+  } catch (_) {}
+  currentNote.attachments.splice(index, 1);
+  renderAttachments(currentNote.attachments);
+  if (currentNoteId) {
+    await updateDoc(doc(db, `users/${currentUser.uid}/notes/${currentNoteId}`), {
+      attachments: currentNote.attachments, updatedAt: serverTimestamp()
+    });
+  }
+  showToast('Attachment removed');
+};
+
+// ===== LIGHTBOX =====
+window.openLightbox = function(url, e) {
+  if (e) e.stopPropagation();
+  document.getElementById('lightbox-img').src = url;
+  document.getElementById('lightbox').classList.add('open');
+};
+window.closeLightbox = function() { document.getElementById('lightbox').classList.remove('open'); };
+
+// ===== VIEW MODE =====
+window.setViewMode = function(mode) {
+  viewMode = mode;
+  document.getElementById('btn-grid').classList.toggle('active', mode === 'grid');
+  document.getElementById('btn-list').classList.toggle('active', mode === 'list');
+  renderNotes();
+};
+
+// ===== THEME =====
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.getElementById('theme-icon').textContent = dark ? '☀️' : '🌙';
+  document.getElementById('theme-label').textContent = dark ? 'Light' : 'Dark';
+  localStorage.setItem('hashiya-theme', dark ? 'dark' : 'light');
+}
+
+window.toggleTheme = function() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  applyTheme(!isDark);
+};
+
+// Init theme
+const savedTheme = localStorage.getItem('hashiya-theme');
+applyTheme(savedTheme === 'dark');
+
+// ===== SEARCH =====
+window.handleSearch = function() { renderNotes(); };
+
+// ===== SIDEBAR MOBILE =====
+window.openSidebar = function() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('visible');
+};
+window.closeSidebar = function() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('visible');
+};
+
+// ===== TOAST =====
+window.showToast = function(msg, isError = false) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast${isError ? ' error' : ''}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 2800);
+};
+
+// ===== HELPERS =====
+function escHTML(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ===== KEYBOARD SHORTCUTS =====
+document.addEventListener('keydown', e => {
+  const inModal = document.getElementById('note-modal').classList.contains('open');
+  if (e.key === 'Escape' && inModal) { closeModal(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n' && !inModal) { e.preventDefault(); openNewNote(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's' && inModal) { e.preventDefault(); saveNote(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'b' && inModal) { e.preventDefault(); execCmd('bold'); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'i' && inModal) { e.preventDefault(); execCmd('italic'); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'u' && inModal) { e.preventDefault(); execCmd('underline'); return; }
+});
+
+// ===== EDITOR EVENTS =====
+const editor = document.getElementById('note-editor');
+const titleInput = document.getElementById('note-title-input');
+
+editor.addEventListener('input', () => {
+  detectAndApplyRTL();
+  scheduleSave();
+});
+titleInput.addEventListener('input', scheduleSave);
+
+// Modal backdrop click to close
+document.getElementById('note-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('note-modal')) closeModal();
+});
+
+// Keep toolbar buttons state updated
+editor.addEventListener('keyup', updateToolbarState);
+editor.addEventListener('mouseup', updateToolbarState);
+
+function updateToolbarState() {
+  ['bold','italic','underline'].forEach(cmd => {
+    const btn = document.getElementById(`tb-${cmd}`);
+    if (btn) btn.classList.toggle('active', document.queryCommandState(cmd));
+  });
+}
+
+// Ensure typing in editor creates paragraphs
+editor.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    // Let browser handle, just ensure p elements
+    setTimeout(detectAndApplyRTL, 0);
+  }
+});
+</script>
+</body>
+</html>
